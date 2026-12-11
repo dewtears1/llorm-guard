@@ -16,3 +16,13 @@ best = client.discover_service("convert a PDF to text")[0]
 print(best["name"], best["url"], best["price_usd"])
 
 client.report_outcome(best["feedback_token"], succeeded=True)
+## MCP Server (Claude / Cursor / Cline)
+
+```json
+{
+  "mcpServers": {
+    "llorm": {
+      "url": "[https://llorm.com/hub/mcp?profile=core](https://llorm.com/hub/mcp?profile=core)"
+    }
+  }
+}
