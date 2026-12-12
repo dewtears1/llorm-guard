@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "llorm-guard"
-version = "0.1.0"
+version = "0.1.1"
 description = "Drop-in MCP discovery and x402 pre-payment guardrail for AI agents via Llorm.com"
 readme = "README.md"
 requires-python = ">=3.9"
