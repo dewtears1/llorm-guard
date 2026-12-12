@@ -1,30 +1,31 @@
 # llorm-guard
 
-Drop-in MCP discovery and x402 pre-payment guardrail for AI agents via [Llorm.com](https://llorm.com).
+Read-only service discovery and x402 preflight checks via [LLORM](https://llorm.com). Preflight does not guarantee service delivery; this example does not run, pay for, or rate any service.
 
 ## Install
 
-    pip install llorm-guard
+```bash
+python -m pip install llorm-guard==0.1.1
+```
 
-## Quick Start
+## Read-only quick start
 
-    from llorm_guard import LlormClient, safe_x402_preflight
+```python
+from llorm_guard import LlormClient
 
-    if not safe_x402_preflight("[https://api.example.com/x402/pay](https://api.example.com/x402/pay)", max_price_usd=0.05):
-        raise RuntimeError("LLORM precheck failed: unsafe or dead endpoint")
+results = LlormClient().discover_service("weather forecast", max_price_usd=0.01)
+for item in results[:3]:
+    print(item.get("name") or item.get("title") or "Unnamed service", item.get("url") or item.get("endpoint") or "")
+if not results:
+    print("No matching services found.")
+```
 
-    client = LlormClient()
-    best = client.discover_service("convert a PDF to text")[0]
-    print(best["name"], best["url"], best["price_usd"])
+Report outcomes only after a real service call. Do not treat catalogue results as proof of service availability or independent demand.
 
-    client.report_outcome(best["feedback_token"], succeeded=True)
+## MCP
 
-## MCP Server (Claude / Cursor / Cline)
+LLORM's core MCP endpoint is `https://llorm.com/hub/mcp?profile=core`.
 
-    {
-      "mcpServers": {
-        "llorm": {
-          "url": "https://llorm.com/hub/mcp?profile=core"
-        }
-      }
-    }
+## Release check
+
+After building, run `bash scripts/smoke-wheel.sh dist/*.whl` before uploading. This installs the built wheel offline into a fresh temporary directory, tests imports, and checks nonempty and empty discovery using mocked HTTP. It does not check the live API.
