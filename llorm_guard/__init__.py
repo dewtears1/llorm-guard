@@ -1,4 +1,3 @@
-```python
 from __future__ import annotations
 
 import json
@@ -9,7 +8,7 @@ from typing import Any, Dict, List, Optional
 
 class LlormClient:
     BASE_URL = "https://trust.llorm.com/api/trust/v1"
-    USER_AGENT = "llorm-guard/0.1.0"
+    USER_AGENT = "llorm-guard/0.1.1"
 
     def __init__(self, api_key: Optional[str] = None, timeout: float = 10.0) -> None:
         self.api_key = api_key
@@ -96,4 +95,3 @@ def safe_x402_preflight(
     check = client.precheck_x402(target_url, max_price_usd=max_price_usd)
     verdict = str(check.get("verdict", check.get("status", ""))).lower()
     return verdict == "go"
-```
