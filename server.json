@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.llorm/hub",
+  "title": "LLORM",
+  "description": "Search MCP servers & x402 paid APIs ranked by measured uptime, latency, and live price.",
+  "repository": {
+    "url": "https://github.com/dewtears1/llorm-guard",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://llorm.com/hub/mcp"
+    }
+  ]
+}
