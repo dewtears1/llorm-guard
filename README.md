@@ -2,6 +2,8 @@
 
 Drop-in MCP discovery and x402 pre-payment guardrail for AI agents via [Llorm.com](https://llorm.com).
 
+**Glama**: [https://glama.ai/mcp/connectors/com.llorm/x402-precheck](https://glama.ai/mcp/connectors/com.llorm/x402-precheck)
+
 ## Install
 
     pip install llorm-guard
