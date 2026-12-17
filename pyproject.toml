@@ -4,14 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "llorm-guard"
-version = "0.1.2"
-description = "Agent Trust Search client: find MCP servers and x402 paid APIs by measured reliability, and precheck before paying"
+version = "0.2.0"
+description = "Agent Trust Search MCP server and client: find MCP servers and x402 paid APIs by measured reliability, and precheck before paying"
 readme = "README.md"
 requires-python = ">=3.9"
 license = {text = "MIT"}
 dependencies = []
 
+[project.scripts]
+llorm-guard-mcp = "llorm_guard.server:main"
+
 [project.urls]
 Homepage = "https://trust.llorm.com"
 Documentation = "https://trust.llorm.com/llms.txt"
 Repository = "https://github.com/dewtears1/llorm-guard"
+
+[tool.setuptools]
+packages = ["llorm_guard"]

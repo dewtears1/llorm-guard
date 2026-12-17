@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional
 
 class LlormClient:
     BASE_URL = "https://trust.llorm.com/api/trust/v1"
-    USER_AGENT = "llorm-guard/0.1.2"
+    USER_AGENT = "llorm-guard/0.2.0"
 
     def __init__(self, api_key: Optional[str] = None, timeout: float = 10.0) -> None:
         self.api_key = api_key
@@ -73,6 +73,9 @@ class LlormClient:
 
     def verify_deploy(self, server_url: str) -> Dict[str, Any]:
         return self._request("/verify", params={"url": server_url})
+
+    def get_service(self, service_id: int) -> Dict[str, Any]:
+        return self._request(f"/services/{int(service_id)}")
 
     def report_outcome(
         self, feedback_token: str, succeeded: bool, note: str = ""

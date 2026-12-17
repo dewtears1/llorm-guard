@@ -43,5 +43,13 @@ with patch.object(socket, "socket", deny_network):
         assert parse_qs(parts.query) == {"q": ["weather forecast"], "max_price_usd": ["0.01"], "detail": ["brief"]}
         assert req.get_method() == "GET" and req.get_header("Authorization") is None
         assert client.discover_service("no match") == []
-    print(f"Installed llorm-guard {version('llorm-guard')}: offline import, discovery and empty results passed.")
+    from llorm_guard.server import SERVER_VERSION, handle
+    init = handle({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}})
+    assert init["result"]["serverInfo"]["version"] == SERVER_VERSION == version("llorm-guard")
+    assert handle({"jsonrpc": "2.0", "method": "notifications/initialized"}) is None
+    names = [t["name"] for t in handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})["result"]["tools"]]
+    assert names == ["search_services", "precheck_payment", "get_service", "verify_deploy", "report_outcome"]
+    bad = handle({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "search_services", "arguments": {}}})
+    assert bad["result"]["isError"] is True
+    print(f"Installed llorm-guard {version('llorm-guard')}: offline import, discovery, empty results and MCP server passed.")
 PY

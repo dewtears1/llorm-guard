@@ -2,7 +2,7 @@
 
 Check a paid API or MCP server **before your agent calls or pays it**.
 
-Agent Trust Search ([trust.llorm.com](https://trust.llorm.com)) ranks MCP servers and x402 paid APIs by what we measure — uptime, latency and the live price — not by what they advertise. Rank cannot be bought. This repository holds the install instructions for the remote MCP server and a small Python client for the same API.
+Agent Trust Search ([trust.llorm.com](https://trust.llorm.com)) ranks MCP servers and x402 paid APIs by what we measure — uptime, latency and the live price — not by what they advertise. Rank cannot be bought. This repository holds a local stdio MCP server (`llorm-guard-mcp`), the install instructions for the hosted remote MCP server, and a small Python client for the same API.
 
 **Glama**: [https://glama.ai/mcp/connectors/com.llorm/x402-precheck](https://glama.ai/mcp/connectors/com.llorm/x402-precheck)
 
@@ -11,7 +11,7 @@ Agent Trust Search ([trust.llorm.com](https://trust.llorm.com)) ranks MCP server
 - **Read-only checks.** The tools look services up and probe them. They do not call the seller on your behalf.
 - **Never holds or moves your money.** No tool signs, sends or forwards a payment.
 - **No wallet, private key or login needed.** Nothing to paste, nothing stored on your machine.
-- **No local code runs.** The MCP server is remote (Streamable HTTP); there is nothing to install or execute.
+- **Nothing to install.** The MCP server is remote (Streamable HTTP). An optional local stdio server is included for clients that need one; it only makes HTTPS calls to the same public API.
 - **Free to use without a key.** Daily free quota: 100 searches, 20 payment prechecks, 50 deploy checks. Past the quota the server answers with a normal HTTP 402 price ($0.001–$0.005 per call) and your agent decides — nothing is charged automatically.
 
 ## MCP server
@@ -61,6 +61,28 @@ Add this to `cline_mcp_settings.json` (or use **MCP Servers → Remote Servers**
 | `report_outcome` | Tell the index whether a call you made succeeded. |
 
 The full tool list, quotas and REST endpoints are in [trust.llorm.com/llms.txt](https://trust.llorm.com/llms.txt).
+
+### Run it locally (stdio)
+
+If your client only takes local servers, or you want to pin a version, the same tools ship as a stdio server in this package. It is standard library only and calls the public API over HTTPS.
+
+```bash
+pip install llorm-guard
+llorm-guard-mcp
+```
+
+```json
+{
+  "mcpServers": {
+    "llorm-guard": {
+      "command": "uvx",
+      "args": ["--from", "llorm-guard", "llorm-guard-mcp"]
+    }
+  }
+}
+```
+
+Without `uv`, use `"command": "llorm-guard-mcp"` after `pip install llorm-guard`, or build the included `Dockerfile`. Tools: `search_services`, `precheck_payment`, `get_service`, `verify_deploy`, `report_outcome`. `LLORM_API_KEY` is optional and only raises the free quota.
 
 ### Optional: the full LLORM hub
 

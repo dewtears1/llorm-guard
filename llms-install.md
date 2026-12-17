@@ -1,6 +1,6 @@
 # Installing Agent Trust Search (llorm-guard) — guide for AI assistants
 
-This is a **remote** MCP server. Do not clone this repository, do not run `pip install`, and do not start any local process. Installation is one settings entry.
+The recommended install is the **remote** MCP server: do not clone this repository and do not start any local process. Installation is one settings entry.
 
 ## Requirements
 
@@ -22,6 +22,21 @@ This is a **remote** MCP server. Do not clone this repository, do not run `pip i
 
 3. Keep `"type": "streamableHttp"`. If it is left out, Cline uses the legacy SSE transport and the connection fails.
 4. Save the file. Do not add `command`, `args`, `env` or `headers`.
+
+## Alternative: local stdio server
+
+Use this only if the client cannot connect to remote servers. It needs Python 3.9+ and no API key.
+
+```json
+"llorm-guard": {
+  "command": "uvx",
+  "args": ["--from", "llorm-guard", "llorm-guard-mcp"],
+  "disabled": false,
+  "autoApprove": []
+}
+```
+
+If `uvx` is not available, run `pip install llorm-guard` and set `"command": "llorm-guard-mcp"` with no `args`. Install only one of the two entries, not both.
 
 ## Verify
 
