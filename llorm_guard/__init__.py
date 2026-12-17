@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional
 
 class LlormClient:
     BASE_URL = "https://trust.llorm.com/api/trust/v1"
-    USER_AGENT = "llorm-guard/0.1.1"
+    USER_AGENT = "llorm-guard/0.1.2"
 
     def __init__(self, api_key: Optional[str] = None, timeout: float = 10.0) -> None:
         self.api_key = api_key
