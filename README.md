@@ -1,32 +1,104 @@
-# llorm-guard
+# llorm-guard — Agent Trust Search
 
-Drop-in MCP discovery and x402 pre-payment guardrail for AI agents via [Llorm.com](https://llorm.com).
+Check a paid API or MCP server **before your agent calls or pays it**.
+
+Agent Trust Search ([trust.llorm.com](https://trust.llorm.com)) ranks MCP servers and x402 paid APIs by what we measure — uptime, latency and the live price — not by what they advertise. Rank cannot be bought. This repository holds the install instructions for the remote MCP server and a small Python client for the same API.
 
 **Glama**: [https://glama.ai/mcp/connectors/com.llorm/x402-precheck](https://glama.ai/mcp/connectors/com.llorm/x402-precheck)
 
-## Install
+## Safety at a glance
 
-    pip install llorm-guard
+- **Read-only checks.** The tools look services up and probe them. They do not call the seller on your behalf.
+- **Never holds or moves your money.** No tool signs, sends or forwards a payment.
+- **No wallet, private key or login needed.** Nothing to paste, nothing stored on your machine.
+- **No local code runs.** The MCP server is remote (Streamable HTTP); there is nothing to install or execute.
+- **Free to use without a key.** Daily free quota: 100 searches, 20 payment prechecks, 50 deploy checks. Past the quota the server answers with a normal HTTP 402 price ($0.001–$0.005 per call) and your agent decides — nothing is charged automatically.
 
-## Quick Start
+## MCP server
 
-    from llorm_guard import LlormClient, safe_x402_preflight
+Endpoint: `https://trust.llorm.com/mcp` (Streamable HTTP, no auth)
 
-    if not safe_x402_preflight("[https://api.example.com/x402/pay](https://api.example.com/x402/pay)", max_price_usd=0.05):
-        raise RuntimeError("LLORM precheck failed: unsafe or dead endpoint")
+### Cline
 
-    client = LlormClient()
-    best = client.discover_service("convert a PDF to text")[0]
-    print(best["name"], best["url"], best["price_usd"])
+Add this to `cline_mcp_settings.json` (or use **MCP Servers → Remote Servers**, transport **Streamable HTTP**):
 
-    client.report_outcome(best["feedback_token"], succeeded=True)
-
-## MCP Server (Claude / Cursor / Cline)
-
-    {
-      "mcpServers": {
-        "llorm": {
-          "url": "https://llorm.com/hub/mcp?profile=core"
-        }
-      }
+```json
+{
+  "mcpServers": {
+    "agent-trust-search": {
+      "type": "streamableHttp",
+      "url": "https://trust.llorm.com/mcp",
+      "disabled": false,
+      "autoApprove": []
     }
+  }
+}
+```
+
+`"type": "streamableHttp"` is required — without it Cline falls back to the legacy SSE transport and the connection fails. Step-by-step notes for AI installers are in [llms-install.md](llms-install.md).
+
+### Claude, Cursor and other clients
+
+```json
+{
+  "mcpServers": {
+    "agent-trust-search": {
+      "url": "https://trust.llorm.com/mcp"
+    }
+  }
+}
+```
+
+### Main tools
+
+| Tool | What it answers |
+| --- | --- |
+| `search_services` | Which paid API or MCP server fits this task, ranked by measured evidence? |
+| `precheck_payment` | Is this x402 URL safe to pay right now? Returns `go`, `caution` or `stop`. |
+| `check_service` | Is this listed service up, how slow is it, what does it charge now? |
+| `get_service` | The full stored evidence for one listed service. |
+| `verify_deploy` | Is my own MCP server / x402 endpoint / REST API ready? Returns `ready`, `ready_with_warnings` or `broken`. |
+| `report_outcome` | Tell the index whether a call you made succeeded. |
+
+The full tool list, quotas and REST endpoints are in [trust.llorm.com/llms.txt](https://trust.llorm.com/llms.txt).
+
+### Optional: the full LLORM hub
+
+The same search plus the wider LLORM tools is available at `https://llorm.com/hub/mcp?profile=core`. Use it instead of, not in addition to, the endpoint above.
+
+## Python client
+
+```bash
+pip install llorm-guard
+```
+
+No dependencies (standard library only), Python 3.9+.
+
+```python
+from llorm_guard import LlormClient, safe_x402_preflight
+
+# Stop before paying an endpoint that is dead, unlisted or over budget.
+if not safe_x402_preflight("https://api.example.com/x402/pay", max_price_usd=0.05):
+    raise RuntimeError("LLORM precheck did not return 'go'")
+
+client = LlormClient()
+best = client.discover_service("convert a PDF to text")[0]
+print(best["name"], best["url"], best["price_usd"])
+
+# After you really called it, report what happened.
+client.report_outcome(best["feedback_token"], succeeded=True)
+```
+
+`safe_x402_preflight` returns `True` only for a `go` verdict; `caution` and `stop` both return `False`.
+
+## Links
+
+- Website: <https://trust.llorm.com>
+- How ranking works: <https://trust.llorm.com/api/trust/v1/ranking>
+- Official MCP Registry: `com.llorm/ai-trust`, `com.llorm/hub`
+- PyPI: <https://pypi.org/project/llorm-guard/>
+- Contact: contact@llorm.com
+
+## License
+
+[MIT](LICENSE)

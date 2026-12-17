@@ -4,12 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "llorm-guard"
-version = "0.1.0"
-description = "Drop-in MCP discovery and x402 pre-payment guardrail for AI agents via Llorm.com"
+version = "0.1.1"
+description = "Agent Trust Search client: find MCP servers and x402 paid APIs by measured reliability, and precheck before paying"
 readme = "README.md"
 requires-python = ">=3.9"
+license = {text = "MIT"}
 dependencies = []
 
 [project.urls]
-Homepage = "https://llorm.com"
-Documentation = "https://llorm.com/llms.txt"
+Homepage = "https://trust.llorm.com"
+Documentation = "https://trust.llorm.com/llms.txt"
+Repository = "https://github.com/dewtears1/llorm-guard"
