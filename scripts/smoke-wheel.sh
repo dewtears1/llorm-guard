@@ -53,3 +53,18 @@ with patch.object(socket, "socket", deny_network):
     assert bad["result"]["isError"] is True
     print(f"Installed llorm-guard {version('llorm-guard')}: offline import, discovery, empty results and MCP server passed.")
 PY
+
+# Test the installed artifact, independently of the source package in the working tree.
+python -I - "$stage" "$(dirname "$0")/../tests" <<'PY'
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, sys.argv[1])
+import llorm_guard
+assert Path(sys.argv[1]).resolve() in Path(llorm_guard.__file__).resolve().parents
+suite = unittest.defaultTestLoader.discover(sys.argv[2], pattern="test_preflight.py")
+assert suite.countTestCases() > 0
+if not unittest.TextTestRunner().run(suite).wasSuccessful():
+    sys.exit(1)
+PY

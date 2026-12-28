@@ -99,19 +99,26 @@ No dependencies (standard library only), Python 3.9+.
 ```python
 from llorm_guard import LlormClient, safe_x402_preflight
 
-# Stop before paying an endpoint that is dead, unlisted or over budget.
-if not safe_x402_preflight("https://api.example.com/x402/pay", max_price_usd=0.05):
-    raise RuntimeError("LLORM precheck did not return 'go'")
-
 client = LlormClient()
-best = client.discover_service("convert a PDF to text")[0]
-print(best["name"], best["url"], best["price_usd"])
+hits = client.discover_service("convert a PDF to text", kind="x402", max_price_usd=0.05)
+if not hits or not safe_x402_preflight(hits[0]["url"], max_price_usd=0.05):
+    raise RuntimeError("No candidate passed the precheck")
+print(hits[0]["url"])
 
-# After you really called it, report what happened.
-client.report_outcome(best["feedback_token"], succeeded=True)
+# Only after actual use, report the measured outcome for that same service.
+# client.report_outcome(hits[0]["feedback_token"], succeeded=actual_success)
 ```
 
-`safe_x402_preflight` returns `True` only for a `go` verdict; `caution` and `stop` both return `False`.
+In 0.2.1, `safe_x402_preflight` requires an unconditional `go` for the requested URL
+less than 30 seconds old, a listed service, passing checks, matching payment terms
+and an observed Base USDC offer within your limit. A hold, an incomplete response,
+a network error or a conditional verdict returns `False`. Use
+`LlormClient.precheck_x402` to inspect the full response and any conditions.
+
+This helper does not authorize payment or verify delivery. Compare the actual
+402 offer with the observed terms before signing. Compare the debit with the
+approved amount, recipient, asset and network afterwards. Do not retry while
+a previous payment remains uncertain.
 
 ## Links
 
